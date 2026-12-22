@@ -9,7 +9,10 @@ from src.preprocessing import (
     process_contributors
 )
 
-from src.metrics import calculate_repository_metrics
+from src.metrics import (
+    calculate_repository_metrics,
+    calculate_contributor_analytics
+)
 
 
 def run_analysis(repository_url, per_page=100, max_pages=5):
@@ -17,7 +20,6 @@ def run_analysis(repository_url, per_page=100, max_pages=5):
 
     client = GitHubClient()
 
-    # Step 1: Collect repository data
     data = collect_repository_data(
         client,
         repository_url,
@@ -25,13 +27,13 @@ def run_analysis(repository_url, per_page=100, max_pages=5):
         max_pages=max_pages
     )
 
-    # Step 2: Preprocess collected data
+    # Preprocessing
     commits = process_commits(data["commits"])
     issues = process_issues(data["issues"])
     prs = process_pull_requests(data["pull_requests"])
     contributors = process_contributors(data["contributors"])
 
-    # Step 3: Calculate metrics
+    # Repository metrics
     metrics = calculate_repository_metrics(
         commits,
         issues,
@@ -39,6 +41,13 @@ def run_analysis(repository_url, per_page=100, max_pages=5):
         contributors,
         data_scope=data["data_scope"]
     )
+
+    # Contributor analytics
+    contributor_analytics = calculate_contributor_analytics(
+        contributors
+    )
+
+    metrics["contributor_analytics"] = contributor_analytics
 
     return metrics
 

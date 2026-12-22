@@ -1,7 +1,10 @@
 
 import pandas as pd
 
-from src.metrics import calculate_repository_metrics
+from src.metrics import (
+    calculate_repository_metrics,
+    calculate_contributor_analytics
+)
 
 
 def test_repository_metrics():
@@ -108,3 +111,30 @@ def test_health_score_components_are_returned():
     assert result["issue_score"] == 0
     assert result["pr_score"] == 0
     assert result["contributor_score"] == 0
+
+
+def test_contributor_analytics():
+    contributors = pd.DataFrame({
+        "username": ["Alice", "Bob", "Charlie"],
+        "contributions": [100, 50, 25],
+        "profile_url": [
+            "https://github.com/Alice",
+            "https://github.com/Bob",
+            "https://github.com/Charlie"
+        ]
+    })
+
+    result = calculate_contributor_analytics(contributors)
+
+    assert result["total_contributors"] == 3
+    assert result["total_contributions"] == 175
+    assert result["top_contributors"][0]["username"] == "Alice"
+    assert result["top_contributors"][0]["contributions"] == 100
+
+
+def test_empty_contributor_analytics():
+    result = calculate_contributor_analytics(pd.DataFrame())
+
+    assert result["total_contributors"] == 0
+    assert result["total_contributions"] == 0
+    assert result["top_contributors"] == []

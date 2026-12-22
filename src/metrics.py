@@ -1,4 +1,5 @@
 
+import pandas as pd
 from datetime import datetime, timezone
 
 
@@ -139,4 +140,60 @@ def calculate_repository_metrics(
         "pr_score": round(pr_score, 2),
         "contributor_score": round(contributor_score, 2),
         "data_scope": data_scope
+    }
+
+
+def calculate_contributor_analytics(contributors_df):
+    """Calculate contributor rankings and contribution distribution."""
+
+    if contributors_df.empty:
+        return {
+            "total_contributors": 0,
+            "total_contributions": 0,
+            "top_contributors": [],
+            "contribution_share_percent": []
+        }
+
+    df = contributors_df.copy()
+
+    df["contributions"] = pd.to_numeric(
+        df["contributions"],
+        errors="coerce"
+    ).fillna(0)
+
+    df = df[df["contributions"] >= 0]
+
+    df = df.sort_values(
+        by="contributions",
+        ascending=False
+    ).reset_index(drop=True)
+
+    total_contributions = int(df["contributions"].sum())
+
+    top_contributors = df.head(10).to_dict("records")
+
+    contribution_share = []
+
+    for _, row in df.head(10).iterrows():
+
+        percentage = (
+            round(
+                (row["contributions"] / total_contributions) * 100,
+                2
+            )
+            if total_contributions > 0 else 0
+        )
+
+        contribution_share.append({
+            "username": row["username"],
+            "contributions": int(row["contributions"]),
+            "percentage": percentage,
+            "profile_url": row["profile_url"]
+        })
+
+    return {
+        "total_contributors": len(df),
+        "total_contributions": total_contributions,
+        "top_contributors": top_contributors,
+        "contribution_share_percent": contribution_share
     }

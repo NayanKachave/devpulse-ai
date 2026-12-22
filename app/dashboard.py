@@ -46,13 +46,13 @@ if st.button("Analyze Repository", type="primary"):
             with st.spinner("Analyzing repository... Please wait."):
 
                 metrics = run_analysis(
-                    repository_url,
+                    repository_url.strip(),
                     per_page=100,
                     max_pages=5
                 )
 
             st.session_state["metrics"] = metrics
-            st.session_state["repository_url"] = repository_url
+            st.session_state["repository_url"] = repository_url.strip()
 
             st.success("Repository analysis completed!")
 
@@ -84,6 +84,8 @@ if "metrics" in st.session_state:
 
     st.markdown("---")
 
+    # Repository Activity
+
     st.subheader("Repository Activity")
 
     activity_data = {
@@ -105,6 +107,8 @@ if "metrics" in st.session_state:
 
     st.plotly_chart(fig, use_container_width=True)
 
+    # Pull Request Analysis
+
     st.subheader("Pull Request Analysis")
 
     col1, col2, col3 = st.columns(3)
@@ -119,6 +123,8 @@ if "metrics" in st.session_state:
     st.caption(f'Data scope: {metrics["data_scope"]}')
 
     st.markdown("---")
+
+    # Health Score
 
     st.subheader("🏥 Repository Health Score")
 
@@ -154,6 +160,128 @@ if "metrics" in st.session_state:
     col2.metric("Issues", f'{metrics["issue_score"]}/25')
     col3.metric("Pull Requests", f'{metrics["pr_score"]}/25')
     col4.metric("Contributors", f'{metrics["contributor_score"]}/20')
+
+    st.markdown("---")
+
+    # ==========================================
+    # CONTRIBUTOR ANALYTICS
+    # ==========================================
+
+    st.header("👥 Contributor Analytics")
+
+    analytics = metrics.get("contributor_analytics", {})
+
+    top_contributors = analytics.get("top_contributors", [])
+    contribution_data = analytics.get(
+        "contribution_share_percent", []
+    )
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Total Contributors",
+        analytics.get("total_contributors", 0)
+    )
+
+    col2.metric(
+        "Total Contributions",
+        analytics.get("total_contributions", 0)
+    )
+
+    st.caption(
+        "Contribution counts are based on GitHub's contributor "
+        "endpoint and are commit-oriented. They may not represent "
+        "all forms of engineering activity."
+    )
+
+    if top_contributors:
+
+        # Top Contributors Chart
+
+        st.subheader("🏆 Top 10 Contributors")
+
+        contributor_chart_data = [
+            {
+                "Username": contributor["username"],
+                "Contributions": contributor["contributions"]
+            }
+            for contributor in top_contributors
+        ]
+
+        fig_contributors = px.bar(
+            contributor_chart_data,
+            x="Contributions",
+            y="Username",
+            orientation="h",
+            title="Top Contributors by Contribution Count",
+            text="Contributions"
+        )
+
+        fig_contributors.update_layout(
+            yaxis={"categoryorder": "total ascending"}
+        )
+
+        st.plotly_chart(
+            fig_contributors,
+            use_container_width=True
+        )
+
+        # Contribution Distribution
+
+        st.subheader("📈 Contribution Distribution")
+
+        distribution_data = [
+            {
+                "Username": contributor["username"],
+                "Share (%)": contributor["percentage"]
+            }
+            for contributor in contribution_data
+        ]
+
+        fig_distribution = px.bar(
+            distribution_data,
+            x="Username",
+            y="Share (%)",
+            title="Top 10 Contributors' Share of Collected Contributions",
+            text="Share (%)"
+        )
+
+        st.plotly_chart(
+            fig_distribution,
+            use_container_width=True
+        )
+
+        # Contributor Ranking Table
+
+        st.subheader("Contributor Leaderboard")
+
+        leaderboard = []
+
+        for rank, contributor in enumerate(
+            contribution_data, start=1
+        ):
+            leaderboard.append({
+                "Rank": rank,
+                "Username": contributor["username"],
+                "Contributions": contributor["contributions"],
+                "Share (%)": contributor["percentage"],
+                "GitHub Profile": contributor["profile_url"]
+            })
+
+        st.dataframe(
+            leaderboard,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "GitHub Profile": st.column_config.LinkColumn(
+                    "GitHub Profile",
+                    display_text="Open Profile"
+                )
+            }
+        )
+
+    else:
+        st.info("No contributor analytics available for this repository.")
 
 
 # ==========================================
@@ -243,8 +371,6 @@ if "comparison" in st.session_state:
 
     st.write(f"**{name_a}** vs **{name_b}**")
 
-    # Health Score Comparison
-
     col1, col2 = st.columns(2)
 
     col1.metric(
@@ -323,7 +449,7 @@ if "comparison" in st.session_state:
 
     st.plotly_chart(fig_scores, use_container_width=True)
 
-    # Detailed Metrics Table
+    # Detailed Comparison Table
 
     st.subheader("Detailed Comparison")
 
