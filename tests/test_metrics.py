@@ -61,3 +61,50 @@ def test_empty_dataframes():
     assert result["total_pull_requests"] == 0
     assert result["total_contributors"] == 0
     assert result["pull_request_merge_rate_percent"] == 0.0
+    assert result["health_score"] == 0
+
+
+def test_health_score_is_between_zero_and_hundred():
+    commits = pd.DataFrame({
+        "author": ["Alice", "Bob"],
+        "date": pd.to_datetime(
+            ["2026-12-21", "2026-12-22"],
+            utc=True
+        )
+    })
+
+    issues = pd.DataFrame({
+        "state": ["closed", "open"]
+    })
+
+    prs = pd.DataFrame({
+        "state": ["closed", "open"],
+        "merged_at": ["2026-12-21", None]
+    })
+
+    contributors = pd.DataFrame({
+        "username": ["Alice", "Bob"]
+    })
+
+    result = calculate_repository_metrics(
+        commits,
+        issues,
+        prs,
+        contributors
+    )
+
+    assert 0 <= result["health_score"] <= 100
+
+
+def test_health_score_components_are_returned():
+    result = calculate_repository_metrics(
+        pd.DataFrame(),
+        pd.DataFrame(),
+        pd.DataFrame(),
+        pd.DataFrame()
+    )
+
+    assert result["activity_score"] == 0
+    assert result["issue_score"] == 0
+    assert result["pr_score"] == 0
+    assert result["contributor_score"] == 0
