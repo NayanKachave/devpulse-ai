@@ -11,7 +11,8 @@ from src.preprocessing import (
 
 from src.metrics import (
     calculate_repository_metrics,
-    calculate_contributor_analytics
+    calculate_contributor_analytics,
+    calculate_commit_analytics
 )
 
 
@@ -47,7 +48,13 @@ def run_analysis(repository_url, per_page=100, max_pages=5):
         contributors
     )
 
+    # Commit analytics
+    commit_analytics = calculate_commit_analytics(
+        commits
+    )
+
     metrics["contributor_analytics"] = contributor_analytics
+    metrics["commit_analytics"] = commit_analytics
 
     return metrics
 

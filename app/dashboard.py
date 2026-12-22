@@ -84,7 +84,9 @@ if "metrics" in st.session_state:
 
     st.markdown("---")
 
-    # Repository Activity
+    # ==========================================
+    # REPOSITORY ACTIVITY
+    # ==========================================
 
     st.subheader("Repository Activity")
 
@@ -107,7 +109,9 @@ if "metrics" in st.session_state:
 
     st.plotly_chart(fig, use_container_width=True)
 
-    # Pull Request Analysis
+    # ==========================================
+    # PULL REQUEST ANALYSIS
+    # ==========================================
 
     st.subheader("Pull Request Analysis")
 
@@ -124,7 +128,9 @@ if "metrics" in st.session_state:
 
     st.markdown("---")
 
-    # Health Score
+    # ==========================================
+    # HEALTH SCORE
+    # ==========================================
 
     st.subheader("🏥 Repository Health Score")
 
@@ -172,6 +178,7 @@ if "metrics" in st.session_state:
     analytics = metrics.get("contributor_analytics", {})
 
     top_contributors = analytics.get("top_contributors", [])
+
     contribution_data = analytics.get(
         "contribution_share_percent", []
     )
@@ -195,8 +202,6 @@ if "metrics" in st.session_state:
     )
 
     if top_contributors:
-
-        # Top Contributors Chart
 
         st.subheader("🏆 Top 10 Contributors")
 
@@ -251,7 +256,7 @@ if "metrics" in st.session_state:
             use_container_width=True
         )
 
-        # Contributor Ranking Table
+        # Contributor Leaderboard
 
         st.subheader("Contributor Leaderboard")
 
@@ -283,6 +288,112 @@ if "metrics" in st.session_state:
     else:
         st.info("No contributor analytics available for this repository.")
 
+    # ==========================================
+    # COMMIT ANALYTICS
+    # ==========================================
+
+    st.markdown("---")
+    st.header("📈 Commit Analytics")
+
+    commit_analytics = metrics.get("commit_analytics", {})
+
+    monthly_activity = commit_analytics.get(
+        "monthly_activity", []
+    )
+
+    top_commit_authors = commit_analytics.get(
+        "top_commit_authors", []
+    )
+
+    busiest_month = commit_analytics.get("busiest_month")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Commits Analyzed",
+        commit_analytics.get("total_commits_analyzed", 0)
+    )
+
+    if busiest_month:
+
+        col2.metric(
+            "Busiest Month",
+            busiest_month["month"],
+            f'{busiest_month["commits"]} commits'
+        )
+
+    else:
+        col2.metric("Busiest Month", "N/A")
+
+    st.caption(
+        "Commit analytics are calculated from the collected "
+        "commit sample, subject to the configured pagination limits. "
+        "They do not necessarily represent the complete repository history."
+    )
+
+    # Monthly Commit Activity
+
+    if monthly_activity:
+
+        st.subheader("Monthly Commit Activity")
+
+        monthly_chart = px.line(
+            monthly_activity,
+            x="month",
+            y="commits",
+            markers=True,
+            title="Commit Activity Over Time",
+            labels={
+                "month": "Month",
+                "commits": "Number of Commits"
+            }
+        )
+
+        monthly_chart.update_layout(
+            xaxis_title="Month",
+            yaxis_title="Commits",
+            hovermode="x unified"
+        )
+
+        st.plotly_chart(
+            monthly_chart,
+            use_container_width=True
+        )
+
+    else:
+        st.info("No monthly commit activity available.")
+
+    # Top Commit Authors
+
+    if top_commit_authors:
+
+        st.subheader("🏆 Top 10 Commit Authors")
+
+        author_chart = px.bar(
+            top_commit_authors,
+            x="commits",
+            y="author",
+            orientation="h",
+            text="commits",
+            title="Most Active Commit Authors",
+            labels={
+                "author": "Author",
+                "commits": "Commits"
+            }
+        )
+
+        author_chart.update_layout(
+            yaxis={"categoryorder": "total ascending"}
+        )
+
+        st.plotly_chart(
+            author_chart,
+            use_container_width=True
+        )
+
+    else:
+        st.info("No commit author analytics available.")
+
 
 # ==========================================
 # REPOSITORY COMPARISON
@@ -299,6 +410,7 @@ st.write(
 col1, col2 = st.columns(2)
 
 with col1:
+
     repo_a = st.text_input(
         "First Repository URL",
         placeholder="https://github.com/pallets/flask",
@@ -306,6 +418,7 @@ with col1:
     )
 
 with col2:
+
     repo_b = st.text_input(
         "Second Repository URL",
         placeholder="https://github.com/django/django",
@@ -316,13 +429,17 @@ with col2:
 if st.button("Compare Repositories", type="primary"):
 
     if not repo_a.strip() or not repo_b.strip():
+
         st.warning("Please enter both repository URLs.")
 
     elif repo_a.strip().rstrip("/") == repo_b.strip().rstrip("/"):
+
         st.warning("Please enter two different repository URLs.")
 
     else:
+
         try:
+
             with st.spinner(
                 "Analyzing both repositories... Please wait."
             ):
@@ -349,6 +466,7 @@ if st.button("Compare Repositories", type="primary"):
             st.success("Repository comparison completed!")
 
         except Exception as error:
+
             st.error(f"Comparison failed: {error}")
 
 
@@ -513,6 +631,7 @@ if "comparison" in st.session_state:
 # ==========================================
 
 st.markdown("---")
+
 st.caption(
     "DevPulse AI | Built with Python, GitHub API, Streamlit & Plotly"
 )

@@ -3,7 +3,8 @@ import pandas as pd
 
 from src.metrics import (
     calculate_repository_metrics,
-    calculate_contributor_analytics
+    calculate_contributor_analytics,
+    calculate_commit_analytics
 )
 
 
@@ -138,3 +139,51 @@ def test_empty_contributor_analytics():
     assert result["total_contributors"] == 0
     assert result["total_contributions"] == 0
     assert result["top_contributors"] == []
+
+
+def test_commit_analytics():
+    commits = pd.DataFrame({
+        "author": ["Alice", "Bob", "Alice", "Charlie"],
+        "date": pd.to_datetime([
+            "2026-10-10",
+            "2026-10-15",
+            "2026-11-05",
+            "2026-11-20"
+        ], utc=True)
+    })
+
+    result = calculate_commit_analytics(commits)
+
+    assert result["total_commits_analyzed"] == 4
+    assert len(result["monthly_activity"]) == 2
+
+    assert result["monthly_activity"][0]["month"] == "2026-10"
+    assert result["monthly_activity"][0]["commits"] == 2
+
+    assert result["monthly_activity"][1]["month"] == "2026-11"
+    assert result["monthly_activity"][1]["commits"] == 2
+
+    assert result["top_commit_authors"][0]["author"] == "Alice"
+
+    assert result["busiest_month"]["month"] == "2026-10"
+
+
+def test_empty_commit_analytics():
+    result = calculate_commit_analytics(pd.DataFrame())
+
+    assert result["total_commits_analyzed"] == 0
+    assert result["monthly_activity"] == []
+    assert result["top_commit_authors"] == []
+    assert result["busiest_month"] is None
+
+
+def test_commit_analytics_with_invalid_dates():
+    commits = pd.DataFrame({
+        "author": ["Alice", "Bob"],
+        "date": ["invalid-date", "2026-11-20"]
+    })
+
+    result = calculate_commit_analytics(commits)
+
+    assert result["total_commits_analyzed"] == 1
+    assert result["monthly_activity"][0]["month"] == "2026-11"

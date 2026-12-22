@@ -197,3 +197,86 @@ def calculate_contributor_analytics(contributors_df):
         "top_contributors": top_contributors,
         "contribution_share_percent": contribution_share
     }
+
+def calculate_commit_analytics(commits_df):
+    """Calculate monthly commit activity and active commit authors."""
+
+    if commits_df.empty:
+        return {
+            "total_commits_analyzed": 0,
+            "monthly_activity": [],
+            "top_commit_authors": [],
+            "busiest_month": None
+        }
+
+    df = commits_df.copy()
+
+    # Validate and clean commit dates
+    df["date"] = pd.to_datetime(
+        df["date"],
+        errors="coerce",
+        utc=True
+    )
+
+    df = df.dropna(subset=["date"])
+
+    if df.empty:
+        return {
+            "total_commits_analyzed": 0,
+            "monthly_activity": [],
+            "top_commit_authors": [],
+            "busiest_month": None
+        }
+
+    # Monthly commit activity
+    df["month"] = df["date"].dt.strftime("%Y-%m")
+
+    monthly_counts = (
+        df.groupby("month")
+        .size()
+        .reset_index(name="commits")
+        .sort_values("month")
+    )
+
+    monthly_activity = monthly_counts.to_dict("records")
+
+    # Most active commit authors
+    if "author" in df.columns:
+
+        df["author"] = df["author"].fillna("Unknown")
+
+        author_counts = (
+            df.groupby("author")
+            .size()
+            .reset_index(name="commits")
+            .sort_values(
+                "commits",
+                ascending=False
+            )
+            .head(10)
+        )
+
+        top_commit_authors = author_counts.to_dict("records")
+
+    else:
+        top_commit_authors = []
+
+    # Busiest month
+    busiest_month = None
+
+    if not monthly_counts.empty:
+        busiest_row = monthly_counts.loc[
+            monthly_counts["commits"].idxmax()
+        ]
+
+        busiest_month = {
+            "month": busiest_row["month"],
+            "commits": int(busiest_row["commits"])
+        }
+
+    return {
+        "total_commits_analyzed": len(df),
+        "monthly_activity": monthly_activity,
+        "top_commit_authors": top_commit_authors,
+        "busiest_month": busiest_month
+    }
