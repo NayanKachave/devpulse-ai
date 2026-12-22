@@ -1,0 +1,71 @@
+
+import requests
+from urllib.parse import urlparse
+
+
+class GitHubClient:
+    """Client for fetching public GitHub repository information."""
+
+    BASE_URL = "https://api.github.com"
+
+    def __init__(self):
+        self.session = requests.Session()
+        self.session.headers.update({
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "DevPulse-AI"
+        })
+
+    @staticmethod
+    def parse_repository_url(repository_url):
+        """Extract owner and repository name from a GitHub URL."""
+
+        parsed_url = urlparse(repository_url.strip())
+
+        if parsed_url.netloc.lower() not in {
+            "github.com",
+            "www.github.com"
+        }:
+            raise ValueError("Please enter a valid GitHub repository URL.")
+
+        parts = parsed_url.path.strip("/").split("/")
+
+        if len(parts) < 2:
+            raise ValueError("Repository URL must contain owner and name.")
+
+        owner = parts[0]
+        repository = parts[1].removesuffix(".git")
+
+        return owner, repository
+
+    def get_repository(self, repository_url):
+        """Fetch repository details using the GitHub REST API."""
+
+        owner, repository = self.parse_repository_url(repository_url)
+
+        endpoint = f"{self.BASE_URL}/repos/{owner}/{repository}"
+
+        try:
+            response = self.session.get(endpoint, timeout=15)
+            response.raise_for_status()
+            return response.json()
+
+        except requests.exceptions.HTTPError as error:
+            if response.status_code == 404:
+                raise ValueError("Repository not found or not public.") from error
+
+            if response.status_code == 403:
+                raise ValueError(
+                    "GitHub API rate limit or access restriction."
+                ) from error
+
+            raise RuntimeError(
+                f"GitHub API error: {response.status_code}"
+            ) from error
+
+        except requests.exceptions.Timeout as error:
+            raise RuntimeError("GitHub API request timed out.") from error
+
+        except requests.exceptions.RequestException as error:
+            raise RuntimeError(
+                f"Could not connect to GitHub: {error}"
+            ) from error
