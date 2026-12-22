@@ -1,9 +1,11 @@
 
+
 def calculate_repository_metrics(
     commits_df,
     issues_df,
     prs_df,
-    contributors_df
+    contributors_df,
+    data_scope="Collected sample; completeness not verified"
 ):
     """Calculate repository health indicators from processed data."""
 
@@ -35,6 +37,7 @@ def calculate_repository_metrics(
         open_issues = int(
             (issues_df["state"] == "open").sum()
         )
+
         closed_issues = int(
             (issues_df["state"] == "closed").sum()
         )
@@ -48,9 +51,11 @@ def calculate_repository_metrics(
         open_prs = int(
             (prs_df["state"] == "open").sum()
         )
+
         closed_prs = int(
             (prs_df["state"] == "closed").sum()
         )
+
         merged_prs = int(
             prs_df["merged_at"].notna().sum()
         )
@@ -73,5 +78,5 @@ def calculate_repository_metrics(
         "merged_pull_requests": merged_prs,
         "pull_request_merge_rate_percent": merge_rate,
         "total_contributors": total_contributors,
-        "data_scope": "Collected sample; maximum 100 records per category"
+        "data_scope": data_scope
     }

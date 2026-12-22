@@ -1,6 +1,13 @@
 
+import os
 import requests
+
+from dotenv import load_dotenv
 from urllib.parse import urlparse
+
+
+# Load environment variables from project root .env
+load_dotenv()
 
 
 class GitHubClient:
@@ -10,10 +17,19 @@ class GitHubClient:
 
     def __init__(self):
         self.session = requests.Session()
+
         self.session.headers.update({
             "Accept": "application/vnd.github+json",
             "User-Agent": "DevPulse-AI"
         })
+
+        # Load GitHub token securely
+        github_token = os.getenv("GITHUB_TOKEN")
+
+        if github_token:
+            self.session.headers.update({
+                "Authorization": f"Bearer {github_token}"
+            })
 
     @staticmethod
     def parse_repository_url(repository_url):
@@ -47,23 +63,36 @@ class GitHubClient:
         try:
             response = self.session.get(endpoint, timeout=15)
             response.raise_for_status()
+
             return response.json()
 
         except requests.exceptions.HTTPError as error:
-            if response.status_code == 404:
-                raise ValueError("Repository not found or not public.") from error
 
-            if response.status_code == 403:
+            status = error.response.status_code
+
+            if status == 404:
+                raise ValueError(
+                    "Repository not found or not public."
+                ) from error
+
+            if status == 401:
+                raise ValueError(
+                    "Invalid or expired GitHub token."
+                ) from error
+
+            if status == 403:
                 raise ValueError(
                     "GitHub API rate limit or access restriction."
                 ) from error
 
             raise RuntimeError(
-                f"GitHub API error: {response.status_code}"
+                f"GitHub API error: {status}"
             ) from error
 
         except requests.exceptions.Timeout as error:
-            raise RuntimeError("GitHub API request timed out.") from error
+            raise RuntimeError(
+                "GitHub API request timed out."
+            ) from error
 
         except requests.exceptions.RequestException as error:
             raise RuntimeError(
