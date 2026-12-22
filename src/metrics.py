@@ -280,3 +280,124 @@ def calculate_commit_analytics(commits_df):
         "top_commit_authors": top_commit_authors,
         "busiest_month": busiest_month
     }
+def calculate_issue_analytics(issues_df):
+    """Analyze issue resolution time and monthly issue activity."""
+
+    if issues_df.empty:
+        return {
+            "total_issues_analyzed": 0,
+            "open_issues": 0,
+            "closed_issues": 0,
+            "average_resolution_days": None,
+            "monthly_activity": []
+        }
+
+    df = issues_df.copy()
+
+    df["created_at"] = pd.to_datetime(
+        df["created_at"], errors="coerce", utc=True
+    )
+
+    df["closed_at"] = pd.to_datetime(
+        df["closed_at"], errors="coerce", utc=True
+    )
+
+    df = df.dropna(subset=["created_at"])
+
+    open_issues = int((df["state"] == "open").sum())
+    closed_issues = int((df["state"] == "closed").sum())
+
+    resolved = df.dropna(subset=["closed_at"]).copy()
+
+    resolution_days = (
+        (resolved["closed_at"] - resolved["created_at"])
+        .dt.total_seconds() / 86400
+    )
+
+    resolution_days = resolution_days[resolution_days >= 0]
+
+    average_resolution_days = (
+        round(float(resolution_days.mean()), 2)
+        if not resolution_days.empty else None
+    )
+
+    df["month"] = df["created_at"].dt.strftime("%Y-%m")
+
+    monthly_activity = (
+        df.groupby("month")
+        .size()
+        .reset_index(name="issues")
+        .sort_values("month")
+        .to_dict("records")
+    )
+
+    return {
+        "total_issues_analyzed": len(df),
+        "open_issues": open_issues,
+        "closed_issues": closed_issues,
+        "average_resolution_days": average_resolution_days,
+        "monthly_activity": monthly_activity
+    }
+
+
+def calculate_pr_analytics(prs_df):
+    """Analyze pull request merge time and monthly activity."""
+
+    if prs_df.empty:
+        return {
+            "total_prs_analyzed": 0,
+            "open_prs": 0,
+            "closed_prs": 0,
+            "merged_prs": 0,
+            "average_merge_days": None,
+            "monthly_activity": []
+        }
+
+    df = prs_df.copy()
+
+    df["created_at"] = pd.to_datetime(
+        df["created_at"], errors="coerce", utc=True
+    )
+
+    df["merged_at"] = pd.to_datetime(
+        df["merged_at"], errors="coerce", utc=True
+    )
+
+    df = df.dropna(subset=["created_at"])
+
+    open_prs = int((df["state"] == "open").sum())
+    closed_prs = int((df["state"] == "closed").sum())
+    merged_prs = int(df["merged_at"].notna().sum())
+
+    merged = df.dropna(subset=["merged_at"]).copy()
+
+    merge_days = (
+        (merged["merged_at"] - merged["created_at"])
+        .dt.total_seconds() / 86400
+    )
+
+    merge_days = merge_days[merge_days >= 0]
+
+    average_merge_days = (
+        round(float(merge_days.mean()), 2)
+        if not merge_days.empty else None
+    )
+
+    df["month"] = df["created_at"].dt.strftime("%Y-%m")
+
+    monthly_activity = (
+        df.groupby("month")
+        .size()
+        .reset_index(name="pull_requests")
+        .sort_values("month")
+        .to_dict("records")
+    )
+
+    return {
+        "total_prs_analyzed": len(df),
+        "open_prs": open_prs,
+        "closed_prs": closed_prs,
+        "merged_prs": merged_prs,
+        "average_merge_days": average_merge_days,
+        "monthly_activity": monthly_activity
+    }

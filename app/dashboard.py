@@ -395,6 +395,164 @@ if "metrics" in st.session_state:
         st.info("No commit author analytics available.")
 
 
+    # ==========================================
+    # ISSUE INTELLIGENCE
+    # ==========================================
+
+    st.markdown("---")
+    st.header("🐛 Issue Intelligence")
+
+    issue_analytics = metrics.get("issue_analytics", {})
+
+    issue_monthly = issue_analytics.get(
+        "monthly_activity", []
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Issues Analyzed",
+        issue_analytics.get("total_issues_analyzed", 0)
+    )
+
+    col2.metric(
+        "Open Issues",
+        issue_analytics.get("open_issues", 0)
+    )
+
+    col3.metric(
+        "Closed Issues",
+        issue_analytics.get("closed_issues", 0)
+    )
+
+    resolution_days = issue_analytics.get(
+        "average_resolution_days"
+    )
+
+    if resolution_days is not None:
+        st.metric(
+            "Average Issue Resolution Time",
+            f"{resolution_days} days"
+        )
+    else:
+        st.metric(
+            "Average Issue Resolution Time",
+            "N/A"
+        )
+
+    st.caption(
+        "Resolution time is calculated from collected issues "
+        "with valid creation and closure dates. Results are "
+        "limited by the configured collection scope."
+    )
+
+    if issue_monthly:
+
+        st.subheader("📈 Monthly Issue Activity")
+
+        issue_chart = px.line(
+            issue_monthly,
+            x="month",
+            y="issues",
+            markers=True,
+            title="Monthly Issue Creation Trend",
+            labels={
+                "month": "Month",
+                "issues": "Issues Created"
+            }
+        )
+
+        issue_chart.update_layout(
+            hovermode="x unified"
+        )
+
+        st.plotly_chart(
+            issue_chart,
+            use_container_width=True
+        )
+
+    else:
+        st.info("No monthly issue activity available.")
+
+    # ==========================================
+    # PULL REQUEST INTELLIGENCE
+    # ==========================================
+
+    st.markdown("---")
+    st.header("🔀 Pull Request Intelligence")
+
+    pr_analytics = metrics.get("pr_analytics", {})
+
+    pr_monthly = pr_analytics.get(
+        "monthly_activity", []
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "PRs Analyzed",
+        pr_analytics.get("total_prs_analyzed", 0)
+    )
+
+    col2.metric(
+        "Open PRs",
+        pr_analytics.get("open_prs", 0)
+    )
+
+    col3.metric(
+        "Closed PRs",
+        pr_analytics.get("closed_prs", 0)
+    )
+
+    col4.metric(
+        "Merged PRs",
+        pr_analytics.get("merged_prs", 0)
+    )
+
+    merge_days = pr_analytics.get(
+        "average_merge_days"
+    )
+
+    if merge_days is not None:
+        st.metric(
+            "Average PR Merge Time",
+            f"{merge_days} days"
+        )
+    else:
+        st.metric(
+            "Average PR Merge Time",
+            "N/A"
+        )
+
+    st.caption(
+        "Merged PRs are included in closed PRs. "
+        "Merge time is calculated only for collected PRs "
+        "with valid creation and merge dates."
+    )
+
+    if pr_monthly:
+
+        st.subheader("📊 Monthly Pull Request Activity")
+
+        pr_chart = px.bar(
+            pr_monthly,
+            x="month",
+            y="pull_requests",
+            title="Monthly Pull Request Creation",
+            labels={
+                "month": "Month",
+                "pull_requests": "Pull Requests"
+            }
+        )
+
+        st.plotly_chart(
+            pr_chart,
+            use_container_width=True
+        )
+
+    else:
+        st.info("No monthly pull request activity available.")
+
 # ==========================================
 # REPOSITORY COMPARISON
 # ==========================================

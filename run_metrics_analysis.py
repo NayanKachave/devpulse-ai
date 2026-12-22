@@ -12,7 +12,9 @@ from src.preprocessing import (
 from src.metrics import (
     calculate_repository_metrics,
     calculate_contributor_analytics,
-    calculate_commit_analytics
+    calculate_commit_analytics,
+    calculate_issue_analytics,
+    calculate_pr_analytics
 )
 
 
@@ -53,8 +55,21 @@ def run_analysis(repository_url, per_page=100, max_pages=5):
         commits
     )
 
+    # Issue analytics
+    issue_analytics = calculate_issue_analytics(
+        issues
+    )
+
+    # Pull request analytics
+    pr_analytics = calculate_pr_analytics(
+        prs
+    )
+
+    # Combine all analytics
     metrics["contributor_analytics"] = contributor_analytics
     metrics["commit_analytics"] = commit_analytics
+    metrics["issue_analytics"] = issue_analytics
+    metrics["pr_analytics"] = pr_analytics
 
     return metrics
 

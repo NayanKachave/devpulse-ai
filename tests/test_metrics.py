@@ -4,7 +4,9 @@ import pandas as pd
 from src.metrics import (
     calculate_repository_metrics,
     calculate_contributor_analytics,
-    calculate_commit_analytics
+    calculate_commit_analytics,
+    calculate_issue_analytics,
+    calculate_pr_analytics
 )
 
 
@@ -187,3 +189,40 @@ def test_commit_analytics_with_invalid_dates():
 
     assert result["total_commits_analyzed"] == 1
     assert result["monthly_activity"][0]["month"] == "2026-11"
+def test_issue_analytics():
+    issues = pd.DataFrame({
+        "state": ["closed", "open", "closed"],
+        "created_at": pd.to_datetime([
+            "2026-12-01", "2026-12-05", "2026-12-10"
+        ], utc=True),
+        "closed_at": pd.to_datetime([
+            "2026-12-03", None, "2026-12-15"
+        ], utc=True)
+    })
+
+    result = calculate_issue_analytics(issues)
+
+    assert result["total_issues_analyzed"] == 3
+    assert result["open_issues"] == 1
+    assert result["closed_issues"] == 2
+    assert result["average_resolution_days"] == 3.5
+
+
+def test_pr_analytics():
+    prs = pd.DataFrame({
+        "state": ["closed", "open", "closed"],
+        "created_at": pd.to_datetime([
+            "2026-12-01", "2026-12-05", "2026-12-10"
+        ], utc=True),
+        "merged_at": pd.to_datetime([
+            "2026-12-03", None, "2026-12-13"
+        ], utc=True)
+    })
+
+    result = calculate_pr_analytics(prs)
+
+    assert result["total_prs_analyzed"] == 3
+    assert result["open_prs"] == 1
+    assert result["closed_prs"] == 2
+    assert result["merged_prs"] == 2
+    assert result["average_merge_days"] == 2.5
