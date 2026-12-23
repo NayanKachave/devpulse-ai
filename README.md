@@ -19,6 +19,14 @@ It helps users explore repository activity, contributor contributions, commit tr
 - **Interactive Dashboard:** Explore insights through Streamlit and Plotly visualizations.
 - **API Error Handling:** Handle common GitHub API errors, including authentication, access restrictions, missing repositories, and rate limits.
 
+## 📸 Project Screenshots
+
+### Repository Dashboard
+![DevPulse AI Dashboard](screenshots/dashboard.png)
+
+### Repository Comparison
+![Flask vs Django Comparison](screenshots/comparison.png)
+
 ## 🛠️ Tech Stack
 
 | Technology | Purpose |
