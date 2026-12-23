@@ -1,11 +1,11 @@
 
-from src.github_client import GitHubClient
 from src.data_collection import collect_repository_data
+from src.github_client import GitHubClient
 from src.preprocessing import (
     process_commits,
+    process_contributors,
     process_issues,
     process_pull_requests,
-    process_contributors
 )
 
 client = GitHubClient()

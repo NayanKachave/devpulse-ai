@@ -2,11 +2,11 @@
 import pandas as pd
 
 from src.metrics import (
-    calculate_repository_metrics,
-    calculate_contributor_analytics,
     calculate_commit_analytics,
+    calculate_contributor_analytics,
     calculate_issue_analytics,
-    calculate_pr_analytics
+    calculate_pr_analytics,
+    calculate_repository_metrics,
 )
 
 

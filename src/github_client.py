@@ -1,10 +1,9 @@
 
 import os
-import requests
-
-from dotenv import load_dotenv
 from urllib.parse import urlparse
 
+import requests
+from dotenv import load_dotenv
 
 # Load environment variables from project root .env
 load_dotenv()

@@ -1,20 +1,18 @@
 
-from src.github_client import GitHubClient
 from src.data_collection import collect_repository_data
-
+from src.github_client import GitHubClient
+from src.metrics import (
+    calculate_commit_analytics,
+    calculate_contributor_analytics,
+    calculate_issue_analytics,
+    calculate_pr_analytics,
+    calculate_repository_metrics,
+)
 from src.preprocessing import (
     process_commits,
+    process_contributors,
     process_issues,
     process_pull_requests,
-    process_contributors
-)
-
-from src.metrics import (
-    calculate_repository_metrics,
-    calculate_contributor_analytics,
-    calculate_commit_analytics,
-    calculate_issue_analytics,
-    calculate_pr_analytics
 )
 
 
