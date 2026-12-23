@@ -90,9 +90,30 @@ class GitHubClient:
                 ) from error
 
             if status == 403:
+                remaining = response.headers.get(
+                    "X-RateLimit-Remaining"
+                )
+
+                reset_time = response.headers.get(
+                    "X-RateLimit-Reset"
+                )
+
+                if remaining == "0":
+                    message = "GitHub API rate limit exceeded."
+
+                    if reset_time:
+                        message += (
+                            f" Rate limit resets at Unix timestamp "
+                            f"{reset_time}."
+                        )
+
+                    raise ValueError(message) from error
+
                 raise ValueError(
-                    "GitHub API rate limit or access restriction."
+                    "GitHub API access forbidden. "
+                    "Check repository permissions or secondary rate limits."
                 ) from error
+
 
             raise RuntimeError(
                 f"GitHub API error: {status}"

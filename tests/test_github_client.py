@@ -56,7 +56,7 @@ import requests
     [
         (404, "Repository not found or not public."),
         (401, "Invalid or expired GitHub token."),
-        (403, "GitHub API rate limit or access restriction."),
+        (403, "GitHub API access forbidden"),
         (500, "GitHub API error: 500"),
     ],
 )
@@ -104,5 +104,49 @@ def test_get_repository_connection_error():
     with pytest.raises(
         RuntimeError,
         match="Could not connect to GitHub",
+    ):
+        client.get_repository("https://github.com/pallets/flask")
+
+def test_get_repository_rate_limit_exceeded():
+    client = GitHubClient()
+
+    response = Mock()
+    response.status_code = 403
+    response.headers = {
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1790000000",
+    }
+
+    response.raise_for_status.side_effect = (
+        requests.exceptions.HTTPError(response=response)
+    )
+
+    client.session.get = Mock(return_value=response)
+
+    with pytest.raises(
+        ValueError,
+        match="GitHub API rate limit exceeded",
+    ):
+        client.get_repository("https://github.com/pallets/flask")
+
+
+def test_get_repository_access_forbidden():
+    client = GitHubClient()
+
+    response = Mock()
+    response.status_code = 403
+    response.headers = {
+        "X-RateLimit-Remaining": "10",
+    }
+
+    response.raise_for_status.side_effect = (
+        requests.exceptions.HTTPError(response=response)
+    )
+
+    client.session.get = Mock(return_value=response)
+
+    with pytest.raises(
+        ValueError,
+        match="GitHub API access forbidden",
     ):
         client.get_repository("https://github.com/pallets/flask")
