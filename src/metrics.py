@@ -1,6 +1,7 @@
 
+from datetime import UTC, datetime
+
 import pandas as pd
-from datetime import datetime, timezone
 
 
 def calculate_repository_metrics(
@@ -75,17 +76,17 @@ def calculate_repository_metrics(
 
     if latest_commit_date:
         latest_date = datetime.fromisoformat(
-            latest_commit_date.replace("Z", "+00:00")
+            latest_commit_date
         )
 
         if latest_date.tzinfo is None:
             latest_date = latest_date.replace(
-                tzinfo=timezone.utc
+                tzinfo=UTC
             )
 
         days_since_commit = max(
             0,
-            (datetime.now(timezone.utc) - latest_date).days
+            (datetime.now(UTC) - latest_date).days
         )
 
         if days_since_commit <= 7:
@@ -198,6 +199,7 @@ def calculate_contributor_analytics(contributors_df):
         "contribution_share_percent": contribution_share
     }
 
+
 def calculate_commit_analytics(commits_df):
     """Calculate monthly commit activity and active commit authors."""
 
@@ -214,6 +216,7 @@ def calculate_commit_analytics(commits_df):
     # Validate and clean commit dates
     df["date"] = pd.to_datetime(
         df["date"],
+        format="mixed",
         errors="coerce",
         utc=True
     )
@@ -280,6 +283,8 @@ def calculate_commit_analytics(commits_df):
         "top_commit_authors": top_commit_authors,
         "busiest_month": busiest_month
     }
+
+
 def calculate_issue_analytics(issues_df):
     """Analyze issue resolution time and monthly issue activity."""
 

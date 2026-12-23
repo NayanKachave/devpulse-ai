@@ -9,7 +9,7 @@ on:
 
 jobs:
   test:
-    name: Run Python Tests
+    name: Code Quality and Python Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +25,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install ruff pytest
+
+      - name: Run Ruff code quality checks
+        run: ruff check .
 
       - name: Run automated tests
         run: python -m pytest -v

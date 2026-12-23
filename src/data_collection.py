@@ -1,3 +1,4 @@
+
 import requests
 
 
@@ -33,7 +34,7 @@ def _fetch_list(client, endpoint, params=None, max_pages=5):
             data = response.json()
 
             if not isinstance(data, list):
-                raise RuntimeError("Unexpected GitHub API response.")
+                raise TypeError("Unexpected GitHub API response.")
 
             # Stop when GitHub returns no more records.
             if not data:

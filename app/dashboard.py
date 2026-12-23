@@ -5,12 +5,11 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
+import streamlit as st
 
 from run_metrics_analysis import run_analysis
-
 
 st.set_page_config(
     page_title="DevPulse AI",
@@ -56,7 +55,7 @@ if st.button("Analyze Repository", type="primary"):
 
             st.success("Repository analysis completed!")
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             st.error(f"Analysis failed: {error}")
 
 
@@ -623,7 +622,7 @@ if st.button("Compare Repositories", type="primary"):
 
             st.success("Repository comparison completed!")
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
 
             st.error(f"Comparison failed: {error}")
 
