@@ -5,7 +5,6 @@ from urllib.parse import urlparse
 import requests
 from dotenv import load_dotenv
 
-# Load environment variables from project root .env
 load_dotenv()
 
 
@@ -22,7 +21,6 @@ class GitHubClient:
             "User-Agent": "DevPulse-AI"
         })
 
-        # Load GitHub token securely
         github_token = os.getenv("GITHUB_TOKEN")
 
         if github_token:
@@ -32,23 +30,36 @@ class GitHubClient:
 
     @staticmethod
     def parse_repository_url(repository_url):
-        """Extract owner and repository name from a GitHub URL."""
+        """Extract owner and repository name from a valid GitHub URL."""
+
+        if not isinstance(repository_url, str) or not repository_url.strip():
+            raise ValueError("Please enter a valid GitHub repository URL.")
 
         parsed_url = urlparse(repository_url.strip())
 
-        if parsed_url.netloc.lower() not in {
-            "github.com",
-            "www.github.com"
-        }:
+        if (
+            parsed_url.scheme != "https"
+            or parsed_url.netloc.lower() not in {
+                "github.com",
+                "www.github.com"
+            }
+            or parsed_url.query
+            or parsed_url.fragment
+        ):
             raise ValueError("Please enter a valid GitHub repository URL.")
 
         parts = parsed_url.path.strip("/").split("/")
 
-        if len(parts) < 2:
-            raise ValueError("Repository URL must contain owner and name.")
+        if len(parts) != 2 or not all(parts):
+            raise ValueError(
+                "URL must contain only the owner and repository name."
+            )
 
         owner = parts[0]
         repository = parts[1].removesuffix(".git")
+
+        if not owner or not repository:
+            raise ValueError("Repository owner or name is missing.")
 
         return owner, repository
 
@@ -66,7 +77,6 @@ class GitHubClient:
             return response.json()
 
         except requests.exceptions.HTTPError as error:
-
             status = error.response.status_code
 
             if status == 404:

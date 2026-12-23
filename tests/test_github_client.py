@@ -1,4 +1,6 @@
 
+import pytest
+
 from src.github_client import GitHubClient
 
 
@@ -20,21 +22,25 @@ def test_parse_repository_url_with_git_extension():
     assert repo == "flask"
 
 
-def test_invalid_github_url():
-    try:
-        GitHubClient.parse_repository_url(
-            "https://example.com/pallets/flask"
-        )
-        assert False, "Expected ValueError"
-    except ValueError:
-        pass
+def test_parse_repository_url_with_trailing_slash():
+    owner, repo = GitHubClient.parse_repository_url(
+        "https://github.com/pallets/flask/"
+    )
+
+    assert owner == "pallets"
+    assert repo == "flask"
 
 
-def test_incomplete_repository_url():
-    try:
-        GitHubClient.parse_repository_url(
-            "https://github.com/pallets"
-        )
-        assert False, "Expected ValueError"
-    except ValueError:
-        pass
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com/pallets/flask",
+        "https://github.com/pallets",
+        "https://github.com/pallets/flask/issues",
+        "http://github.com/pallets/flask",
+        "",
+    ],
+)
+def test_invalid_repository_urls(url):
+    with pytest.raises(ValueError):
+        GitHubClient.parse_repository_url(url)
